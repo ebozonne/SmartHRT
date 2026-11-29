@@ -270,6 +270,8 @@ class SmartHRTData(BaseModel):
         # Modes utilisateur
         "smartheating_mode",
         "recovery_adaptive_mode",
+        # Paramètre utilisateur d'apprentissage (sinon remis à DEFAULT_RELAXATION_FACTOR au redémarrage)
+        "relaxation_factor",
         # Réglages utilisateur (consigne et heures configurées)
         "tsp",
         "target_hour",

@@ -2261,7 +2261,7 @@ class SmartHRTCoordinator(DataUpdateCoordinator[SmartHRTData]):
     def set_relaxation_factor(self, value: float) -> None:
         """Définit le facteur de relaxation."""
         self._update_and_recalculate(
-            "relaxation_factor", value, recalculate=False, reschedule=False
+            "relaxation_factor", value, recalculate=False, reschedule=False, persist=True
         )
 
     def set_rcth_lw(self, value: float) -> None:
