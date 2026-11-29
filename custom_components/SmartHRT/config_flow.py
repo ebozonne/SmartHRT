@@ -203,10 +203,12 @@ class SmartHRTConfigFlow(ConfigFlow, domain=DOMAIN):
         return state.domain == "weather"
 
     def _validate_time_sequence(self, recoverycalc: str, target: str) -> bool:
-        """Vérifie que recoverycalc_hour précède target_hour (passage à minuit admis).
+        """Vérifie que recoverycalc_hour et target_hour sont différentes.
 
-        Une séquence recoverycalc < target n'est invalide que si target est
-        l'après-midi (probable erreur de saisie). Heures au format HH:MM:SS.
+        L'heure cible est la prochaine occurrence après l'heure de coupure, le
+        jour même ou le lendemain : relance de nuit (23:00 → 06:00), de jour
+        (08:00 → 18:00) ou tardive (01:00 → 10:00). Seules deux heures égales
+        sont invalides (cycle de durée nulle). Heures au format HH:MM:SS.
         """
         try:
             rc_parts = recoverycalc.split(":")
@@ -218,16 +220,8 @@ class SmartHRTConfigFlow(ConfigFlow, domain=DOMAIN):
                 tg_parts[1] if len(tg_parts) > 1 else 0
             )
 
-            # Cas valides:
-            # 1. recoverycalc (23:00) > target (06:00) - passage à minuit implicite
-            # 2. target est tôt le matin (avant midi) - toujours OK
-            if rc_minutes > tg_minutes:
-                return True  # Passage à minuit
-            if tg_minutes < 12 * 60:
-                return True  # Target le matin
-
-            # Cas invalide: recoverycalc et target dans l'après-midi, rc < tg
-            return False
+            # Les deux ordres sont valides (passage à minuit ou même journée)
+            return rc_minutes != tg_minutes
         except (ValueError, IndexError):
             return True  # En cas d'erreur de parsing, on laisse passer
 

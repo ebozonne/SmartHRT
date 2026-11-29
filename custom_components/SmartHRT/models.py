@@ -142,7 +142,11 @@ class ConfigFlowDataModel(BaseModel):
 
     @model_validator(mode="after")
     def validate_time_sequence(self) -> "ConfigFlowDataModel":
-        """Valide que recoverycalc_hour précède target_hour (passage à minuit)."""
+        """Valide que recoverycalc_hour et target_hour sont différentes.
+
+        Les deux ordres sont valides : l'heure cible est la prochaine occurrence
+        après l'heure de coupure (même journée ou lendemain).
+        """
         try:
             rc_parts = self.recoverycalc_hour.split(":")
             tg_parts = self.target_hour.split(":")
@@ -153,12 +157,10 @@ class ConfigFlowDataModel(BaseModel):
                 tg_parts[1] if len(tg_parts) > 1 else 0
             )
 
-            # Cas invalide: recoverycalc (ex: 05:00) < target (06:00) sur même journée
-            # Cas valide: recoverycalc (23:00) > target (06:00) implique passage à minuit
-            # Ou target très tôt (avant midi) est OK même si recoverycalc proche
-            if rc_minutes < tg_minutes and tg_minutes >= 12 * 60:
+            # Seul cas invalide : heures égales (cycle de durée nulle)
+            if rc_minutes == tg_minutes:
                 raise ValueError(
-                    "L'heure de coupure doit précéder l'heure cible (passage à minuit)"
+                    "L'heure de coupure et l'heure cible doivent être différentes"
                 )
         except (ValueError, IndexError):
             pass  # Les erreurs de parsing sont gérées par validate_time_format

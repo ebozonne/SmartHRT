@@ -37,7 +37,7 @@
       "weather_incompatible": "Weather entity does not support forecasts",
       "sensor_not_found": "Temperature sensor not found",
       "tsp_out_of_range": "Target temperature out of range (13-26°C)",
-      "invalid_time_sequence": "Heating stop hour must precede target hour",
+      "invalid_time_sequence": "Heating stop hour and target hour must be different",
       "invalid_name": "Invalid name",
       "unknown_error": "Configuration error"
     }
